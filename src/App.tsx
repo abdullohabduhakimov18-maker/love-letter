@@ -219,11 +219,10 @@ export default function App() {
       {/* Full-screen celestial particle field (only once a bloom has been configured) */}
       {!showSetup && config && (
         <SpaceParticleCanvas
-          key={`${config.name}|${config.flower}|${config.tint ?? 0}`}
+          key={`${config.name}|${config.flower}`}
           stage={stage}
           name={config.name}
           flower={config.flower}
-          tint={config.tint ?? 0}
           canvasHandleRef={canvasHandleRef}
           replayNonce={replayNonce}
           onOpenEnvelope={handleOpenEnvelope}

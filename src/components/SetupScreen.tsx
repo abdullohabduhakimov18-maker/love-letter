@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { FLOWER_OPTIONS, FLOWER_TINTS, type FlowerType } from '../utils/flowers';
+import { FLOWER_OPTIONS, type FlowerType } from '../utils/flowers';
 import { useLang } from '../i18n';
 import { FlowerThumb } from './FlowerThumb';
 import { Starfield } from './Starfield';
@@ -8,8 +8,6 @@ import { Starfield } from './Starfield';
 export interface BloomConfig {
   name: string;
   flower: FlowerType;
-  /** Index into FLOWER_TINTS; 0 (or missing) keeps the natural colours. */
-  tint?: number;
 }
 
 export const MAX_NAME_LENGTH = 24;
@@ -22,7 +20,6 @@ export function SetupScreen({ onSubmit }: SetupScreenProps) {
   const { t } = useLang();
   const [name, setName] = useState('');
   const [flower, setFlower] = useState<FlowerType | null>(null);
-  const [tint, setTint] = useState(0);
 
   const trimmedName = name.trim();
   const canContinue = trimmedName.length > 0 && flower !== null;
@@ -30,7 +27,7 @@ export function SetupScreen({ onSubmit }: SetupScreenProps) {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!canContinue || !flower) return;
-    onSubmit({ name: trimmedName, flower, tint });
+    onSubmit({ name: trimmedName, flower });
   };
 
   return (
@@ -42,7 +39,7 @@ export function SetupScreen({ onSubmit }: SetupScreenProps) {
 
       <form
         onSubmit={handleSubmit}
-        className="relative w-full max-w-3xl space-y-8 rounded-3xl border border-white/10 bg-[#0a0d1a]/70 p-6 shadow-[0_30px_120px_-30px_rgba(244,63,94,0.35)] backdrop-blur-xl sm:p-10"
+        className="rise-in relative w-full max-w-3xl space-y-8 rounded-3xl border border-white/10 bg-[#0a0d1a]/70 p-6 shadow-[0_30px_120px_-30px_rgba(244,63,94,0.35)] backdrop-blur-xl sm:p-10"
       >
         <header className="space-y-3 text-center">
           <p className="text-[11px] font-medium uppercase tracking-[0.34em] text-rose-300/80">{t.setup.eyebrow}</p>
@@ -83,12 +80,13 @@ export function SetupScreen({ onSubmit }: SetupScreenProps) {
             {t.setup.pickFlower}
           </legend>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {FLOWER_OPTIONS.map((opt) => {
+            {FLOWER_OPTIONS.map((opt, idx) => {
               const selected = flower === opt.id;
               return (
                 <label
                   key={opt.id}
-                  className={`group relative flex cursor-pointer flex-col items-center gap-1 rounded-2xl border p-2 text-center transition-all duration-200 focus-within:ring-2 focus-within:ring-rose-400/70 ${
+                  style={{ ['--d' as string]: `${0.25 + idx * 0.05}s` }}
+                  className={`rise-in group relative flex cursor-pointer flex-col items-center gap-1 rounded-2xl border p-2 text-center transition-all duration-200 focus-within:ring-2 focus-within:ring-rose-400/70 ${
                     selected
                       ? 'border-rose-300/70 bg-rose-500/15 shadow-[0_0_32px_-6px_rgba(251,113,133,0.55)]'
                       : 'border-white/10 bg-white/[0.03] hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.06]'
@@ -104,7 +102,6 @@ export function SetupScreen({ onSubmit }: SetupScreenProps) {
                   />
                   <FlowerThumb
                     type={opt.id}
-                    tint={tint}
                     className="aspect-square w-full rounded-xl bg-black/30 transition-transform duration-300 group-hover:scale-[1.04]"
                   />
                   <span className={`text-[13px] font-medium ${selected ? 'text-white' : 'text-slate-200'}`}>
@@ -114,29 +111,6 @@ export function SetupScreen({ onSubmit }: SetupScreenProps) {
                 </label>
               );
             })}
-          </div>
-          <div className="flex flex-col items-center gap-2 pt-2" role="radiogroup" aria-label={t.setup.colour}>
-            <span className="text-xs font-medium uppercase tracking-widest text-slate-400">{t.setup.colour}</span>
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              {FLOWER_TINTS.map((opt) => {
-                const on = tint === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-label={t.colourNames[opt.id]}
-                    title={t.colourNames[opt.id]}
-                    onClick={() => setTint(opt.id)}
-                    className={`h-8 w-8 rounded-full border-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
-                      on ? 'scale-110 border-white shadow-[0_0_18px_-2px_rgba(255,255,255,0.55)]' : 'border-white/20 hover:scale-105 hover:border-white/50'
-                    }`}
-                    style={{ background: opt.swatch }}
-                  />
-                );
-              })}
-            </div>
           </div>
         </fieldset>
 

@@ -10,22 +10,21 @@ const CROP = { x: 35, y: 26, size: 130 };
 const COUNT = 1700;
 const OUT = 160;
 
-const cache = new Map<string, TargetPoint[]>();
+const cache = new Map<FlowerType, TargetPoint[]>();
 
-function pointsFor(type: FlowerType, tint: number): TargetPoint[] {
-  const key = `${type}:${tint}`;
-  let pts = cache.get(key);
+function pointsFor(type: FlowerType): TargetPoint[] {
+  let pts = cache.get(type);
   if (!pts) {
-    pts = sampleFlowerTargets(type, SRC_W, SRC_H, COUNT, tint)
+    pts = sampleFlowerTargets(type, SRC_W, SRC_H, COUNT)
       .slice()
       .sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
-    cache.set(key, pts);
+    cache.set(type, pts);
   }
   return pts;
 }
 
 /** A small static particle portrait of a flower, drawn from the same data as the real bloom. */
-export function FlowerThumb({ type, tint = 0, className = '' }: { type: FlowerType; tint?: number; className?: string }) {
+export function FlowerThumb({ type, className = '' }: { type: FlowerType; className?: string }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -37,7 +36,7 @@ export function FlowerThumb({ type, tint = 0, className = '' }: { type: FlowerTy
     canvas.height = OUT * dpr;
     const k = (OUT / CROP.size) * dpr;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (const p of pointsFor(type, tint)) {
+    for (const p of pointsFor(type)) {
       const x = (p.x - CROP.x) * k;
       const y = (p.y - CROP.y) * k;
       if (x < -4 || y < -4 || x > canvas.width + 4 || y > canvas.height + 4) continue;
@@ -46,7 +45,7 @@ export function FlowerThumb({ type, tint = 0, className = '' }: { type: FlowerTy
       ctx.arc(x, y, Math.max(0.8 * dpr, p.size * 0.62 * k), 0, Math.PI * 2);
       ctx.fill();
     }
-  }, [type, tint]);
+  }, [type]);
 
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }

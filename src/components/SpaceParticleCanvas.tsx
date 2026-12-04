@@ -16,8 +16,6 @@ interface SpaceParticleCanvasProps {
   name: string;
   /** Flower that blooms at the end. Remount (via `key`) when it changes. */
   flower: FlowerType;
-  /** Petal colour choice (index into FLOWER_TINTS). Remount (via `key`) when it changes. */
-  tint?: number;
   /** Lets the parent grab the canvas, e.g. to save a picture. */
   canvasHandleRef?: { current: HTMLCanvasElement | null };
   replayNonce: number;
@@ -130,7 +128,6 @@ export function SpaceParticleCanvas({
   stage,
   name: displayName,
   flower: flowerType,
-  tint = 0,
   canvasHandleRef,
   replayNonce,
   onOpenEnvelope,
@@ -346,7 +343,7 @@ export function SpaceParticleCanvas({
         0,
       );
       const name = sampleNameTargets(displayName, w, h, PARTICLE_COUNT);
-      const flower = sampleFlowerTargets(flowerType, w, h, PARTICLE_COUNT, tint);
+      const flower = sampleFlowerTargets(flowerType, w, h, PARTICLE_COUNT);
       targetsRef.current = { envelope, envelopeFillCount, name, flower };
 
       if (particlesRef.current.length === 0) {
@@ -1236,8 +1233,13 @@ export function SpaceParticleCanvas({
 
             // Apply 3D rotation around the blossom center (cx, flowerCY, 0) + zoom & touch ripple
             const rippleLift = f3d.touchRipple * 8 * Math.sin((tgt.phase || 0) * Math.PI);
-            const lx = (desiredX - cx) * f3d.zoom;
-            const ly = (desiredY - flowerCY) * f3d.zoom;
+            // Once fully open, the flower slowly "breathes" (a barely-there scale pulse)
+            const breathe =
+              activeStage === 'flower' && elapsedStage > 3.2 && !prefersReducedMotion
+                ? 1 + Math.min(1, (elapsedStage - 3.2) / 1.5) * 0.013 * Math.sin(timeSec * 1.25)
+                : 1;
+            const lx = (desiredX - cx) * f3d.zoom * breathe;
+            const ly = (desiredY - flowerCY) * f3d.zoom * breathe;
             const lz = (desiredZ + rippleLift) * f3d.zoom;
 
             // Rotate around Y then X
@@ -1437,6 +1439,43 @@ export function SpaceParticleCanvas({
           if (sparkBurstsRef.current === 1 && elapsedStage > 0.7) {
             spawn(70, cx, envTop3 + 30, envW3 * 0.5, 0.9);
             sparkBurstsRef.current = 2;
+          }
+        }
+        // The moment the petals finish opening: a ring of light and a burst of sparks from the bloom
+        if (activeStage !== 'flower') {
+          if (sparkBurstsRef.current >= 3) sparkBurstsRef.current = 0;
+        } else {
+          const bloomCY = height * 0.36;
+          if (sparkBurstsRef.current < 3 && elapsedStage > 2.7) {
+            for (let k = 0; k < 110; k++) {
+              const ang = Math.random() * TAU;
+              const sp = 50 + Math.random() * 210;
+              const life = 1.2 + Math.random() * 1.4;
+              sparksRef.current.push({
+                x: cx + Math.cos(ang) * 14,
+                y: bloomCY + Math.sin(ang) * 14,
+                vx: Math.cos(ang) * sp,
+                vy: Math.sin(ang) * sp - 20,
+                life,
+                max: life,
+                size: 0.7 + Math.random() * 1.4,
+                hue: (Math.random() < 0.5 ? 0 : Math.random() < 0.6 ? 1 : 2) as 0 | 1 | 2,
+              });
+            }
+            sparkBurstsRef.current = 3;
+          }
+          const ringT = (elapsedStage - 2.7) / 1.8;
+          if (ringT > 0 && ringT < 1) {
+            const e = 1 - Math.pow(1 - ringT, 3);
+            const rr = 20 + e * Math.min(width, height) * 0.5;
+            const ringGrad = ctx.createRadialGradient(cx, bloomCY, rr * 0.82, cx, bloomCY, rr);
+            ringGrad.addColorStop(0, 'rgba(255, 190, 210, 0)');
+            ringGrad.addColorStop(0.8, `rgba(255, 205, 190, ${0.22 * (1 - ringT)})`);
+            ringGrad.addColorStop(1, 'rgba(255, 205, 190, 0)');
+            ctx.fillStyle = ringGrad;
+            ctx.beginPath();
+            ctx.arc(cx, bloomCY, rr, 0, TAU);
+            ctx.fill();
           }
         }
         const sparks = sparksRef.current;

@@ -13,7 +13,6 @@ export interface Strings {
   appTitle: string;
   docTitleFor: (name: string) => string;
   languageLabel: string;
-  colourNames: string[];
   setup: {
     aria: string;
     eyebrow: string;
@@ -22,7 +21,6 @@ export interface Strings {
     nameLabel: string;
     namePlaceholder: string;
     pickFlower: string;
-    colour: string;
     privacy: string;
     create: string;
   };
@@ -47,7 +45,6 @@ const en: Strings = {
   appTitle: 'Bloom — a flower made of stars',
   docTitleFor: (n) => `A flower for ${n}`,
   languageLabel: 'Language',
-  colourNames: ['Natural', 'Pink', 'Red', 'Orange', 'Gold', 'Violet', 'Blue', 'White'],
   setup: {
     aria: 'Create your bloom',
     eyebrow: 'Bloom',
@@ -57,7 +54,6 @@ const en: Strings = {
     nameLabel: 'Who is it for?',
     namePlaceholder: 'Their name',
     pickFlower: 'Pick a flower',
-    colour: 'Colour',
     privacy: 'Nothing is stored. The link you share carries everything.',
     create: 'Create bloom',
   },
@@ -93,7 +89,6 @@ const ru: Strings = {
   appTitle: 'Bloom — цветок из звёзд',
   docTitleFor: (n) => `Цветок для тебя, ${n}`,
   languageLabel: 'Язык',
-  colourNames: ['Природный', 'Розовый', 'Красный', 'Оранжевый', 'Золотой', 'Фиолетовый', 'Синий', 'Белый'],
   setup: {
     aria: 'Создайте свой цветок',
     eyebrow: 'Bloom',
@@ -103,7 +98,6 @@ const ru: Strings = {
     nameLabel: 'Для кого?',
     namePlaceholder: 'Имя',
     pickFlower: 'Выберите цветок',
-    colour: 'Цвет',
     privacy: 'Ничего не сохраняется: всё хранится прямо в ссылке.',
     create: 'Создать цветок',
   },
@@ -139,7 +133,6 @@ const uz: Strings = {
   appTitle: 'Bloom — yulduzlardan yaralgan gul',
   docTitleFor: (n) => `${n} uchun gul`,
   languageLabel: 'Til',
-  colourNames: ['Tabiiy', 'Pushti', 'Qizil', 'Toʻq sariq', 'Oltin', 'Binafsha', 'Koʻk', 'Oq'],
   setup: {
     aria: 'Gulingizni yarating',
     eyebrow: 'Bloom',
@@ -149,7 +142,6 @@ const uz: Strings = {
     nameLabel: 'Kim uchun?',
     namePlaceholder: 'Ismi',
     pickFlower: 'Gulni tanlang',
-    colour: 'Rang',
     privacy: 'Hech narsa saqlanmaydi: hammasi havolaning ichida.',
     create: 'Gul yaratish',
   },
