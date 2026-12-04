@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Share2, Sparkles } from 'lucide-react';
+import { Download, Share2, Sparkles } from 'lucide-react';
 import { SpaceParticleCanvas, type ExperienceStage } from './components/SpaceParticleCanvas';
 import { MusicPlayer } from './components/MusicPlayer';
 import { MultilingualLoveCaption } from './components/MultilingualLoveCaption';
@@ -14,6 +14,47 @@ const CIRCULATE_DURATION_MS = 2700;
 const NAME_HOLD_DURATION_MS = 3200;
 const BACKGROUND_TRACK_SRC = '/audio/bloom.mp3';
 
+/** Renders the finished bloom onto a 1080x1920 story-sized card. */
+async function renderStoryPicture(source: HTMLCanvasElement, name: string, caption: string): Promise<Blob | null> {
+  const W = 1080;
+  const H = 1920;
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = H;
+  const ctx = out.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = '#05060c';
+  ctx.fillRect(0, 0, W, H);
+  // "Cover" fit, centred: the flower sits in the middle of the live canvas.
+  const k = Math.max(W / source.width, H / source.height);
+  const sw = W / k;
+  const sh = H / k;
+  ctx.drawImage(source, (source.width - sw) / 2, (source.height - sh) / 2, sw, sh, 0, 0, W, H);
+  const fade = ctx.createLinearGradient(0, H - 560, 0, H);
+  fade.addColorStop(0, 'rgba(5,6,12,0)');
+  fade.addColorStop(1, 'rgba(5,6,12,0.92)');
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, H - 560, W, 560);
+  try {
+    await document.fonts.load('italic 400 96px "Cormorant Garamond"', name);
+  } catch {
+    /* fall back to the system serif */
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff1f4';
+  ctx.font = 'italic 400 104px "Cormorant Garamond", Georgia, serif';
+  let size = 104;
+  while (ctx.measureText(name).width > W - 160 && size > 40) {
+    size -= 4;
+    ctx.font = `italic 400 ${size}px "Cormorant Garamond", Georgia, serif`;
+  }
+  ctx.fillText(name, W / 2, H - 250);
+  ctx.fillStyle = 'rgba(240,196,140,0.9)';
+  ctx.font = '300 38px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(caption, W / 2, H - 170);
+  return new Promise((resolve) => out.toBlob((b) => resolve(b), 'image/png'));
+}
+
 export default function App() {
   const { lang, setLang, t } = useLang();
   // Nothing is chosen by default: the first thing a visitor sees is the setup form.
@@ -22,6 +63,8 @@ export default function App() {
     typeof window === 'undefined' ? null : decodeBloom(window.location.hash),
   );
   const [shareOpen, setShareOpen] = useState(false);
+  const [savedFlash, setSavedFlash] = useState(false);
+  const canvasHandleRef = useRef<HTMLCanvasElement | null>(null);
   const showSetup = !config;
 
   useEffect(() => {
@@ -105,6 +148,32 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [clearScheduled, setLang]);
 
+  const handleSavePicture = useCallback(async () => {
+    const source = canvasHandleRef.current;
+    if (!source || !config) return;
+    const blob = await renderStoryPicture(source, config.name, `${t.appTitle}`);
+    if (!blob) return;
+    const file = new File([blob], `bloom-${config.flower}.png`, { type: 'image/png' });
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+      setSavedFlash(true);
+      window.setTimeout(() => setSavedFlash(false), 2200);
+    } catch {
+      /* the person closed the share sheet */
+    }
+  }, [config, t]);
+
   const handleMakeYourOwn = useCallback(() => {
     clearScheduled();
     setShowFlowerCaption(false);
@@ -150,10 +219,12 @@ export default function App() {
       {/* Full-screen celestial particle field (only once a bloom has been configured) */}
       {!showSetup && config && (
         <SpaceParticleCanvas
-          key={`${config.name}|${config.flower}`}
+          key={`${config.name}|${config.flower}|${config.tint ?? 0}`}
           stage={stage}
           name={config.name}
           flower={config.flower}
+          tint={config.tint ?? 0}
+          canvasHandleRef={canvasHandleRef}
           replayNonce={replayNonce}
           onOpenEnvelope={handleOpenEnvelope}
         />
@@ -217,6 +288,17 @@ export default function App() {
             >
               <Share2 className="h-3.5 w-3.5" />
               <span>{t.finale.share}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSavePicture}
+              disabled={stage !== 'flower' || !showFlowerCaption}
+              tabIndex={stage === 'flower' && showFlowerCaption ? 0 : -1}
+              className="pointer-events-auto inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-5 py-2 text-xs font-medium tracking-wide text-slate-300 backdrop-blur-sm transition-all duration-200 hover:border-white/30 hover:bg-white/10 hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 disabled:pointer-events-none"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>{savedFlash ? t.finale.saved : t.finale.save}</span>
             </button>
 
             <button

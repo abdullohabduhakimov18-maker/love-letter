@@ -16,6 +16,10 @@ interface SpaceParticleCanvasProps {
   name: string;
   /** Flower that blooms at the end. Remount (via `key`) when it changes. */
   flower: FlowerType;
+  /** Petal colour choice (index into FLOWER_TINTS). Remount (via `key`) when it changes. */
+  tint?: number;
+  /** Lets the parent grab the canvas, e.g. to save a picture. */
+  canvasHandleRef?: { current: HTMLCanvasElement | null };
   replayNonce: number;
   onOpenEnvelope: () => void;
   onFlowerInteract?: () => void;
@@ -126,6 +130,8 @@ export function SpaceParticleCanvas({
   stage,
   name: displayName,
   flower: flowerType,
+  tint = 0,
+  canvasHandleRef,
   replayNonce,
   onOpenEnvelope,
   onFlowerInteract,
@@ -340,7 +346,7 @@ export function SpaceParticleCanvas({
         0,
       );
       const name = sampleNameTargets(displayName, w, h, PARTICLE_COUNT);
-      const flower = sampleFlowerTargets(flowerType, w, h, PARTICLE_COUNT);
+      const flower = sampleFlowerTargets(flowerType, w, h, PARTICLE_COUNT, tint);
       targetsRef.current = { envelope, envelopeFillCount, name, flower };
 
       if (particlesRef.current.length === 0) {
@@ -1538,7 +1544,10 @@ export function SpaceParticleCanvas({
   return (
     <>
       <canvas
-        ref={canvasRef}
+        ref={(el) => {
+          canvasRef.current = el;
+          if (canvasHandleRef) canvasHandleRef.current = el;
+        }}
         aria-label={t.envelope.canvasAria}
         className="pointer-events-none fixed inset-0 z-0 block h-full w-full"
       />

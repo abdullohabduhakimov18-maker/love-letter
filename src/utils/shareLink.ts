@@ -4,7 +4,7 @@ import type { Lang } from '../i18n';
 
 /**
  * Share links carry the whole bloom in the URL hash, so no server or database is needed:
- *   https://your-site/#for-<flower>-<hex of the UTF-8 name>[-<en|ru|uz>]
+ *   https://your-site/#for-<flower>-<hex of the UTF-8 name>[-c<1-7>][-<en|ru|uz>]
  * The hash only ever contains letters, digits and hyphens.
  */
 const PREFIX = '#for-';
@@ -14,11 +14,12 @@ const FLOWER_IDS = FLOWER_OPTIONS.map((f) => f.id);
 export function encodeBloom(config: BloomConfig, lang?: Lang): string {
   const bytes = new TextEncoder().encode(config.name.trim().slice(0, MAX_NAME_CHARS));
   const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-  return `${PREFIX}${config.flower}-${hex}${lang ? `-${lang}` : ''}`;
+  const tint = config.tint ? `-c${config.tint}` : '';
+  return `${PREFIX}${config.flower}-${hex}${tint}${lang ? `-${lang}` : ''}`;
 }
 
 export function decodeBloom(hash: string): (BloomConfig & { lang?: Lang }) | null {
-  const match = /^#for-([a-z]+)-([0-9a-f]{2,400})(?:-(en|ru|uz))?$/.exec(hash);
+  const match = /^#for-([a-z]+)-([0-9a-f]{2,400})(?:-c([1-7]))?(?:-(en|ru|uz))?$/.exec(hash);
   if (!match) return null;
   const flower = match[1] as FlowerType;
   const hex = match[2];
@@ -33,7 +34,7 @@ export function decodeBloom(hash: string): (BloomConfig & { lang?: Lang }) | nul
       .replace(/[\u0000-\u001f\u007f]/g, '')
       .trim()
       .slice(0, MAX_NAME_CHARS);
-    return name ? { name, flower, lang: (match[3] as Lang | undefined) } : null;
+    return name ? { name, flower, tint: match[3] ? Number(match[3]) : 0, lang: match[4] as Lang | undefined } : null;
   } catch {
     return null;
   }

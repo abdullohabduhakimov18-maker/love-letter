@@ -13,6 +13,7 @@ export interface Strings {
   appTitle: string;
   docTitleFor: (name: string) => string;
   languageLabel: string;
+  colourNames: string[];
   setup: {
     aria: string;
     eyebrow: string;
@@ -21,11 +22,12 @@ export interface Strings {
     nameLabel: string;
     namePlaceholder: string;
     pickFlower: string;
+    colour: string;
     privacy: string;
     create: string;
   };
   envelope: { forYou: string; open: string; canvasAria: string };
-  finale: { share: string; makeYours: string; bloomAria: (flower: string) => string };
+  finale: { share: string; save: string; saved: string; makeYours: string; bloomAria: (flower: string) => string };
   share: {
     title: (name: string) => string;
     body: string;
@@ -45,6 +47,7 @@ const en: Strings = {
   appTitle: 'Bloom — a flower made of stars',
   docTitleFor: (n) => `A flower for ${n}`,
   languageLabel: 'Language',
+  colourNames: ['Natural', 'Pink', 'Red', 'Orange', 'Gold', 'Violet', 'Blue', 'White'],
   setup: {
     aria: 'Create your bloom',
     eyebrow: 'Bloom',
@@ -54,11 +57,12 @@ const en: Strings = {
     nameLabel: 'Who is it for?',
     namePlaceholder: 'Their name',
     pickFlower: 'Pick a flower',
+    colour: 'Colour',
     privacy: 'Nothing is stored. The link you share carries everything.',
     create: 'Create bloom',
   },
   envelope: { forYou: 'For you', open: 'Open the envelope', canvasAria: 'Interactive space particle canvas' },
-  finale: { share: 'Share', makeYours: 'Make yours', bloomAria: (f) => `Interactive 3D flower: ${f}` },
+  finale: { share: 'Share', save: 'Save picture', saved: 'Saved', makeYours: 'Make yours', bloomAria: (f) => `Interactive 3D flower: ${f}` },
   share: {
     title: (n) => `Send it to ${n}`,
     body: 'They’ll open the envelope and watch the flower bloom, just for them.',
@@ -89,6 +93,7 @@ const ru: Strings = {
   appTitle: 'Bloom — цветок из звёзд',
   docTitleFor: (n) => `Цветок для тебя, ${n}`,
   languageLabel: 'Язык',
+  colourNames: ['Природный', 'Розовый', 'Красный', 'Оранжевый', 'Золотой', 'Фиолетовый', 'Синий', 'Белый'],
   setup: {
     aria: 'Создайте свой цветок',
     eyebrow: 'Bloom',
@@ -98,11 +103,12 @@ const ru: Strings = {
     nameLabel: 'Для кого?',
     namePlaceholder: 'Имя',
     pickFlower: 'Выберите цветок',
+    colour: 'Цвет',
     privacy: 'Ничего не сохраняется: всё хранится прямо в ссылке.',
     create: 'Создать цветок',
   },
   envelope: { forYou: 'Для тебя', open: 'Открыть конверт', canvasAria: 'Интерактивное поле частиц' },
-  finale: { share: 'Поделиться', makeYours: 'Создай свой', bloomAria: (f) => `Интерактивный 3D-цветок: ${f}` },
+  finale: { share: 'Поделиться', save: 'Сохранить картинку', saved: 'Сохранено', makeYours: 'Создай свой', bloomAria: (f) => `Интерактивный 3D-цветок: ${f}` },
   share: {
     title: (n) => `Отправить цветок: ${n}`,
     body: 'Конверт откроется, и цветок расцветёт только для этого человека.',
@@ -133,6 +139,7 @@ const uz: Strings = {
   appTitle: 'Bloom — yulduzlardan yaralgan gul',
   docTitleFor: (n) => `${n} uchun gul`,
   languageLabel: 'Til',
+  colourNames: ['Tabiiy', 'Pushti', 'Qizil', 'Toʻq sariq', 'Oltin', 'Binafsha', 'Koʻk', 'Oq'],
   setup: {
     aria: 'Gulingizni yarating',
     eyebrow: 'Bloom',
@@ -142,11 +149,12 @@ const uz: Strings = {
     nameLabel: 'Kim uchun?',
     namePlaceholder: 'Ismi',
     pickFlower: 'Gulni tanlang',
+    colour: 'Rang',
     privacy: 'Hech narsa saqlanmaydi: hammasi havolaning ichida.',
     create: 'Gul yaratish',
   },
   envelope: { forYou: 'Sen uchun', open: 'Konvertni ochish', canvasAria: 'Interaktiv zarralar maydoni' },
-  finale: { share: 'Ulashish', makeYours: 'Sen ham yarat', bloomAria: (f) => `Interaktiv 3D gul: ${f}` },
+  finale: { share: 'Ulashish', save: 'Rasmni saqlash', saved: 'Saqlandi', makeYours: 'Sen ham yarat', bloomAria: (f) => `Interaktiv 3D gul: ${f}` },
   share: {
     title: (n) => `${n} uchun yuborish`,
     body: 'Konvert ochiladi va gul faqat shu inson uchun ochiladi.',
